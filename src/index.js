@@ -101,14 +101,14 @@ function ensureSchema(env) {
       username TEXT, title TEXT, added_by INTEGER, submit_guide TEXT, footer_text TEXT,
       active INTEGER NOT NULL DEFAULT 1, created_at INTEGER NOT NULL, updated_at INTEGER)`)
       .run();
-    try { await env.DB.prepare('ALTER TABLE tenants ADD COLUMN submit_guide TEXT').run(); } catch {}
-    try { await env.DB.prepare('ALTER TABLE tenants ADD COLUMN footer_text TEXT').run(); } catch {}
+    try { await env.DB.prepare('ALTER TABLE tenants ADD COLUMN submit_guide TEXT').run(); } catch (e) { if (!/duplicate column|already exists/i.test(String(e && e.message || e))) console.error('ensureSchema migration failed:', String(e && e.message || e)); }
+    try { await env.DB.prepare('ALTER TABLE tenants ADD COLUMN footer_text TEXT').run(); } catch (e) { if (!/duplicate column|already exists/i.test(String(e && e.message || e))) console.error('ensureSchema migration failed:', String(e && e.message || e)); }
     await env.DB.prepare('CREATE UNIQUE INDEX IF NOT EXISTS idx_tenants_username ON tenants(username) WHERE username IS NOT NULL').run();
     await env.DB.prepare(`CREATE TABLE IF NOT EXISTS user_prefs (
       user_id INTEGER PRIMARY KEY, tenant_id INTEGER, updated_at INTEGER NOT NULL)`).run();
-    try { await env.DB.prepare('ALTER TABLE submissions ADD COLUMN tenant_id INTEGER').run(); } catch {}
-    try { await env.DB.prepare('ALTER TABLE submissions ADD COLUMN source_message_id INTEGER').run(); } catch {}
-    try { await env.DB.prepare('CREATE INDEX IF NOT EXISTS idx_sub_source ON submissions(user_id, source_message_id)').run(); } catch {}
+    try { await env.DB.prepare('ALTER TABLE submissions ADD COLUMN tenant_id INTEGER').run(); } catch (e) { if (!/duplicate column|already exists/i.test(String(e && e.message || e))) console.error('ensureSchema migration failed:', String(e && e.message || e)); }
+    try { await env.DB.prepare('ALTER TABLE submissions ADD COLUMN source_message_id INTEGER').run(); } catch (e) { if (!/duplicate column|already exists/i.test(String(e && e.message || e))) console.error('ensureSchema migration failed:', String(e && e.message || e)); }
+    try { await env.DB.prepare('CREATE INDEX IF NOT EXISTS idx_sub_source ON submissions(user_id, source_message_id)').run(); } catch (e) { if (!/duplicate column|already exists/i.test(String(e && e.message || e))) console.error('ensureSchema migration failed:', String(e && e.message || e)); }
     await env.DB.prepare(`CREATE TABLE IF NOT EXISTS message_log (
       id INTEGER PRIMARY KEY AUTOINCREMENT, user_id INTEGER NOT NULL,
       submission_id INTEGER, tenant_id INTEGER, created_at INTEGER NOT NULL)`).run();
